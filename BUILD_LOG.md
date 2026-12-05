@@ -311,3 +311,20 @@ Then check it opens the form, run npm test, update BUILD_LOG.md and commit.
 - Перейдите в калькулятор → «Пример» → «Сравнить» → прокрутите вниз: кнопка «Оставить отзыв» над «Изменить предложения».
 - Нажмите её — в новой вкладке откроется форма «Ваш отзыв о приложении», а результат останется на месте.
 - `npm test` — 83 passed.
+
+## 2026-12-05 — Исправлены 2 ошибки на iPhone: вкладка B и пропавший фон
+
+**Промпт:** I found 2 bugs on my phone (iPhone, opened the Vercel link):
+1. I opened the calculator. I expected it to start at Предложение A (the first offer), but it automatically jumped to Предложение B.
+2. I expected to see the background design (the soft yellow glow and thin circles), like on my computer, but on the phone the background is plain dark and I can't see the decorations.
+Please fix both, check them at phone width (390px) and in mobile Safari, run npm test, update BUILD_LOG.md and commit.
+
+**Что изменено:**
+- `components/Calculator.tsx` — причина ошибки 1: Next.js (настройка `cacheComponents`) не закрывает калькулятор, когда уходишь на главную, а прячет его и потом показывает в том же виде — с той вкладкой, что была открыта. Теперь при уходе со страницы калькулятор возвращается к первому предложению; введённые цифры не стираются. Воспроизведено и проверено при ширине 390px: B → «назад» → «Сравнить предложения» → открывается A.
+- `app/layout.tsx` — ошибка 2: светящиеся пятна были нарисованы CSS-размытием (`blur`) в закреплённом слое на весь экран; мобильный Safari такие слои иногда не рисует. Теперь свечение — плавный круговой градиент (`bg-radial`), без размытия: выглядит так же, рисуется во всех браузерах и легче для телефона.
+- Проверка в мобильном Safari не выполнена: для симулятора iPhone нужен полный Xcode, а на Mac установлены только инструменты командной строки. Проверить нужно на телефоне после публикации.
+
+**Как проверить:**
+- Калькулятор → нажмите B → стрелка «назад» → «Сравнить предложения»: открыто «Предложение A», а цифры в B на месте.
+- На iPhone после `git push` и обновления Vercel: на главной справа вверху мягкое жёлтое свечение и тонкие круги, слева посередине ещё одно свечение.
+- `npm test` — 83 passed.

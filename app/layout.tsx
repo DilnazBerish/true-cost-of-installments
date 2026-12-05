@@ -52,12 +52,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   );
 }
 
-// Мягкие светящиеся круги и тонкие кольца на фоне — как на макете
+// Мягкие светящиеся круги и тонкие кольца на фоне — как на макете.
+// Свечение — плавный круговой градиент, а не размытие (blur): размытые слои
+// мобильный Safari на iPhone иногда не рисует вовсе, а градиент показывает везде.
 function GlowBackground() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
-      <div className="absolute -top-32 -right-24 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
-      <div className="absolute top-1/2 -left-40 h-96 w-96 rounded-full bg-accent/[0.06] blur-3xl" />
+      <div className="absolute -top-48 -right-40 h-112 w-112 rounded-full bg-radial from-accent/12 to-transparent to-70%" />
+      <div className="absolute top-1/2 -mt-16 -left-56 h-128 w-128 rounded-full bg-radial from-accent/8 to-transparent to-70%" />
       <div className="absolute -top-20 -right-20 h-72 w-72 rounded-full border border-accent/10" />
       <div className="absolute -top-4 -right-4 h-40 w-40 rounded-full border border-accent/[0.07]" />
       <div className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full border border-accent/[0.07]" />

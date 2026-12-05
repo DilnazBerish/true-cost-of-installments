@@ -3,7 +3,7 @@
 // Данные живут только в памяти страницы и пропадают, когда её закрывают.
 
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import OfferForm from "./OfferForm";
 import Results from "./Results";
 import { emptyDraft, evaluateDraft, exampleDrafts, type OfferDraft } from "@/lib/offerDraft";
@@ -15,12 +15,20 @@ const LETTERS = ["A", "B", "C"];
 
 export default function Calculator() {
   const [offers, setOffers] = useState<OfferDraft[]>([emptyDraft(1, "Предложение A"), emptyDraft(2, "Предложение B")]);
-  const [activeId, setActiveId] = useState(1); // какое предложение сейчас открыто
+  // Какое предложение сейчас открыто (null — первое по списку)
+  const [activeId, setActiveId] = useState<number | null>(null);
   const [view, setView] = useState<"form" | "results">("form"); // какой экран показываем
   const [budget, setBudget] = useState(""); // месячный бюджет для «Могу ли я себе это позволить?»
   const nextId = useRef(3); // счётчик для уникальных номеров предложений
 
   const active = offers.find((o) => o.id === activeId) ?? offers[0];
+
+  // Next.js не закрывает страницу, когда вы уходите на главную, а прячет её — и при возвращении
+  // показывает в том же виде. Поэтому в момент ухода возвращаемся к первому предложению:
+  // в следующий раз калькулятор откроется на нём (введённые цифры остаются на месте).
+  useEffect(() => {
+    return () => setActiveId(null);
+  }, []);
 
   // Какие предложения заполнены правильно и могут участвовать в сравнении
   const calculated: CalculatedOffer[] = [];
@@ -52,7 +60,7 @@ export default function Calculator() {
 
   const fillExample = () => {
     setOffers(exampleDrafts());
-    setActiveId(1);
+    setActiveId(null);
     nextId.current = 4;
   };
 
