@@ -1,14 +1,56 @@
 // Карточка с результатом расчёта одного предложения.
 
-import { formatPercent, formatTenge } from "@/lib/calc";
+import { formatPercent, formatTenge, type OfferField } from "@/lib/calc";
 import type { DraftState } from "@/lib/offerDraft";
+
+// Названия полей — для списка ошибок
+const FIELD_LABEL: Record<OfferField, string> = {
+  price: "Цена",
+  downPayment: "Первый взнос",
+  months: "Срок",
+  monthlyPayment: "Платёж в месяц",
+  annualRate: "Ставка",
+  oneOffFee: "Разовая комиссия",
+  monthlyFee: "Комиссия в месяц",
+};
+
+// Слово, по которому видно, о каком поле сообщение. У комиссий его нет: их две, и сообщение общее.
+const FIELD_WORD: Partial<Record<OfferField, string>> = {
+  price: "цен",
+  downPayment: "взнос",
+  months: "срок",
+  monthlyPayment: "платёж",
+  annualRate: "ставк",
+};
+
+/** «Только цифры, без букв» → «Срок: только цифры, без букв»; «Цена должна быть больше 0» — без изменений. */
+function withFieldName(field: OfferField, message: string) {
+  const word = FIELD_WORD[field];
+  if (word && message.toLowerCase().includes(word)) return message;
+  return (
+    <>
+      <span className="text-label">{FIELD_LABEL[field]}:</span> {message.charAt(0).toLowerCase() + message.slice(1)}
+    </>
+  );
+}
 
 export default function OfferCard({ state }: { state: DraftState }) {
   if (state.status !== "ok") {
     return (
       <div className="rounded-card border border-dashed border-line px-5 py-4 text-sm leading-relaxed text-label">
         {state.status === "invalid" ? (
-          "Исправьте поля, отмеченные красным."
+          // Перечисляем сами ошибки: на телефоне поле с ошибкой может быть за краем экрана
+          <>
+            <p>Проверьте данные:</p>
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {Object.entries(state.errors).map(([key, message]) => (
+                <li key={key} className="flex gap-2 text-head">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-danger" aria-hidden />
+                  <span>{withFieldName(key as OfferField, message)}</span>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <>
             Чтобы увидеть расчёт, заполните: <span className="font-bold text-head">{state.missing.join(", ")}</span>.

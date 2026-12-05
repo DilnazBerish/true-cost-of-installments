@@ -158,7 +158,7 @@ describe("форма: незаполненные поля", () => {
       monthlyPayment: "10000",
     });
     expect(state.status).toBe("invalid");
-    if (state.status === "invalid") expect(state.errors.downPayment).toBe("Взнос должен быть меньше цены");
+    if (state.status === "invalid") expect(state.errors.downPayment).toBe("Первый взнос не может быть больше цены");
   });
 });
 
@@ -184,5 +184,54 @@ describe("parseNumber: текст из поля → число", () => {
 
   test("буквы → не число", () => {
     expect(parseNumber("abc")).toBeNaN();
+  });
+});
+
+// ---------- Понятные сообщения об ошибках ----------
+
+describe("понятные сообщения при неправильном вводе", () => {
+  const base = { ...emptyDraft(1, "Тест"), price: "600000", months: "12", monthlyPayment: "50000" };
+  const errorsOf = (changes: Partial<typeof base>) => {
+    const state = evaluateDraft({ ...base, ...changes });
+    return state.status === "invalid" ? state.errors : {};
+  };
+
+  test.each([
+    ["цена 0", { price: "0" }, "price", "Цена должна быть больше 0"],
+    ["цена отрицательная", { price: "-5000" }, "price", "Цена должна быть больше 0"],
+    ["срок 0", { months: "0" }, "months", "Срок должен быть больше 0 месяцев"],
+    ["срок отрицательный", { months: "-3" }, "months", "Срок должен быть больше 0 месяцев"],
+    ["срок дробный", { months: "1,5" }, "months", "Срок — целое число месяцев, например 12"],
+    ["срок больше 120", { months: "200" }, "months", "Срок — не больше 120 месяцев (10 лет)"],
+    ["платёж 0", { monthlyPayment: "0" }, "monthlyPayment", "Платёж должен быть больше 0"],
+    ["платёж отрицательный", { monthlyPayment: "-100" }, "monthlyPayment", "Платёж должен быть больше 0"],
+    ["взнос больше цены", { downPayment: "700000" }, "downPayment", "Первый взнос не может быть больше цены"],
+    ["взнос равен цене", { downPayment: "600000" }, "downPayment", "Взнос равен цене — платить в рассрочку нечего"],
+    ["буквы в цене", { price: "сто тысяч" }, "price", "Только цифры, без букв"],
+    ["буквы в сроке", { months: "12 мес" }, "months", "Только цифры, без букв"],
+    ["латиница в платеже", { monthlyPayment: "50k" }, "monthlyPayment", "Только цифры, без букв"],
+    ["«1e5» — не число", { price: "1e5" }, "price", "Только цифры, без букв"],
+    ["лишние знаки", { price: "600.000.000" }, "price", "Введите число, например 770 700"],
+  ] as const)("%s → «%s»", (_name, changes, field, message) => {
+    expect(errorsOf(changes)[field]).toBe(message);
+  });
+
+  test("ваш случай: цена 0, срок 12, платёж 50 000 → сообщение у цены", () => {
+    const state = evaluateDraft({ ...emptyDraft(1, "Тест"), price: "0", months: "12", monthlyPayment: "50000" });
+    expect(state.status).toBe("invalid");
+    if (state.status === "invalid") expect(state.errors).toEqual({ price: "Цена должна быть больше 0" });
+  });
+
+  test("правильные данные → ошибок нет", () => {
+    expect(evaluateDraft(base).status).toBe("ok");
+  });
+});
+
+describe("parseNumber: строгие числа", () => {
+  test.each(["1e5", "0x10", "Infinity", "12abc", "--5", "1.2.3"])("«%s» → не число", (text) => {
+    expect(parseNumber(text)).toBeNaN();
+  });
+  test("минус в начале — число (ошибку «отрицательное» покажет проверка)", () => {
+    expect(parseNumber("-5000")).toBe(-5000);
   });
 });

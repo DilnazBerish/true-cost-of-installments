@@ -3,6 +3,7 @@
 
 import {
   calculateOffer,
+  hasLetters,
   parseNumber,
   validateOffer,
   type OfferErrors,
@@ -70,7 +71,9 @@ export function evaluateDraft(d: OfferDraft): DraftState {
   };
   const visibleErrors: OfferErrors = {};
   for (const key of Object.keys(allErrors) as (keyof OfferErrors)[]) {
-    if (filled[key]) visibleErrors[key] = allErrors[key];
+    if (!filled[key]) continue;
+    // Буквы вместо цифр — говорим об этом прямо
+    visibleErrors[key] = hasLetters(d[key]) ? "Только цифры, без букв" : allErrors[key];
   }
 
   if (Object.keys(visibleErrors).length > 0) return { status: "invalid", errors: visibleErrors };

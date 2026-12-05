@@ -97,29 +97,39 @@ export type OfferErrors = Partial<Record<OfferField, string>>;
 export function validateOffer(input: OfferInput): OfferErrors {
   const errors: OfferErrors = {};
   const bad = (n: number) => !Number.isFinite(n);
+  const NOT_A_NUMBER = "Введите число, например 770 700";
 
-  if (bad(input.price) || input.price <= 0) errors.price = "Укажите цену больше 0";
+  // Цена
+  if (bad(input.price)) errors.price = NOT_A_NUMBER;
+  else if (input.price <= 0) errors.price = "Цена должна быть больше 0";
 
-  if (bad(input.downPayment) || input.downPayment < 0) {
-    errors.downPayment = "Взнос не может быть отрицательным";
-  } else if (!errors.price && input.downPayment >= input.price) {
-    errors.downPayment = "Взнос должен быть меньше цены";
-  }
+  // Первый взнос (необязательный)
+  if (bad(input.downPayment)) errors.downPayment = NOT_A_NUMBER;
+  else if (input.downPayment < 0) errors.downPayment = "Взнос не может быть отрицательным";
+  else if (!errors.price && input.downPayment > input.price) errors.downPayment = "Первый взнос не может быть больше цены";
+  else if (!errors.price && input.downPayment === input.price) errors.downPayment = "Взнос равен цене — платить в рассрочку нечего";
 
-  if (bad(input.months) || !Number.isInteger(input.months) || input.months < 1 || input.months > 120) {
-    errors.months = "Срок — целое число от 1 до 120 месяцев";
-  }
+  // Срок
+  if (bad(input.months)) errors.months = "Введите число месяцев, например 12";
+  else if (input.months <= 0) errors.months = "Срок должен быть больше 0 месяцев";
+  else if (!Number.isInteger(input.months)) errors.months = "Срок — целое число месяцев, например 12";
+  else if (input.months > 120) errors.months = "Срок — не больше 120 месяцев (10 лет)";
 
+  // Платёж или ставка
   if (input.mode === "payment") {
-    if (bad(input.monthlyPayment) || input.monthlyPayment <= 0) {
-      errors.monthlyPayment = "Укажите платёж больше 0";
-    }
-  } else if (bad(input.annualRate) || input.annualRate < 0 || input.annualRate > 200) {
-    errors.annualRate = "Ставка — от 0 до 200% годовых";
+    if (bad(input.monthlyPayment)) errors.monthlyPayment = "Введите число, например 64 225";
+    else if (input.monthlyPayment <= 0) errors.monthlyPayment = "Платёж должен быть больше 0";
+  } else {
+    if (bad(input.annualRate)) errors.annualRate = "Введите число, например 24";
+    else if (input.annualRate < 0) errors.annualRate = "Ставка не может быть отрицательной";
+    else if (input.annualRate > 200) errors.annualRate = "Ставка — не больше 200% годовых";
   }
 
-  if (bad(input.oneOffFee) || input.oneOffFee < 0) errors.oneOffFee = "Комиссия не может быть отрицательной";
-  if (bad(input.monthlyFee) || input.monthlyFee < 0) errors.monthlyFee = "Комиссия не может быть отрицательной";
+  // Комиссии (необязательные)
+  if (bad(input.oneOffFee)) errors.oneOffFee = NOT_A_NUMBER;
+  else if (input.oneOffFee < 0) errors.oneOffFee = "Комиссия не может быть отрицательной";
+  if (bad(input.monthlyFee)) errors.monthlyFee = NOT_A_NUMBER;
+  else if (input.monthlyFee < 0) errors.monthlyFee = "Комиссия не может быть отрицательной";
 
   return errors;
 }
@@ -143,5 +153,13 @@ export function formatPercent(n: number): string {
 export function parseNumber(text: string, emptyValue = NaN): number {
   const cleaned = text.replace(/[\s ₸%]/g, "").replace(",", ".");
   if (cleaned === "") return emptyValue;
+  // Только цифры, один разделитель дроби и, может быть, минус в начале.
+  // Без этой проверки «1e5» считалось бы числом 100 000, а «0x10» — числом 16.
+  if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
   return Number(cleaned);
+}
+
+/** В поле есть буквы? (Тогда подскажем «только цифры», а не просто «не число».) */
+export function hasLetters(text: string): boolean {
+  return /\p{L}/u.test(text);
 }
