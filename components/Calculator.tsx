@@ -8,6 +8,7 @@ import OfferForm from "./OfferForm";
 import Results from "./Results";
 import { emptyDraft, evaluateDraft, exampleDrafts, type OfferDraft } from "@/lib/offerDraft";
 import type { CalculatedOffer } from "@/lib/compare";
+import { FEEDBACK_URL } from "@/lib/feedback";
 
 const MAX_OFFERS = 3;
 const LETTERS = ["A", "B", "C"];
@@ -76,10 +77,19 @@ export default function Calculator() {
         <div className="mt-5">
           <Results offers={calculated} budget={budget} onBudgetChange={setBudget} />
         </div>
+        {/* Отзыв — в Google Форме, в новой вкладке (результат на этой вкладке не пропадёт) */}
+        <a
+          href={FEEDBACK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 flex h-14 w-full items-center justify-center rounded-button border border-accent font-display text-lg font-semibold text-accent transition hover:bg-accent/10"
+        >
+          Оставить отзыв
+        </a>
         <button
           type="button"
           onClick={() => goTo("form")}
-          className="mt-6 h-14 w-full rounded-button border border-accent font-display text-lg font-semibold text-accent transition hover:bg-accent/10"
+          className="mt-3 h-14 w-full rounded-button border border-accent font-display text-lg font-semibold text-accent transition hover:bg-accent/10"
         >
           Изменить предложения
         </button>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import "./globals.css";
+import { FEEDBACK_URL } from "@/lib/feedback";
 
 // Fredoka — заголовки, большие числа, кнопки (у шрифта нет кириллицы, см. globals.css)
 const fredoka = Fredoka({
@@ -33,8 +34,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <GlowBackground />
         <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col px-5">
           <div className="flex-1">{children}</div>
-          <footer className="py-6 text-center text-xs text-hint">
-            Образовательный инструмент, не финансовый совет
+          <footer className="flex flex-col items-center gap-2 py-6 text-center text-xs text-hint">
+            <span>Образовательный инструмент, не финансовый совет</span>
+            {/* Открывается в новой вкладке; noopener — форма не получит доступа к нашей вкладке */}
+            <a
+              href={FEEDBACK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-hint/40 underline-offset-4 hover:text-label"
+            >
+              Оставить отзыв
+            </a>
           </footer>
         </div>
       </body>

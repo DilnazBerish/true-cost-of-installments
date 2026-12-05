@@ -290,3 +290,24 @@
 - В терминале: `curl -X POST localhost:3000/api/explain -d '{}'` — ответ 403 (запрос не с сайта отклонён).
 - `git status` — файла `.env.local` в списке нет; `git log -p --all | grep GEMINI_API_KEY=` показывает только пустую строку из шаблона.
 - Откройте README.md на GitHub после публикации — там описание и инструкция запуска.
+
+## 2026-12-05 — Кнопка «Оставить отзыв»
+
+**Промпт:** Add a "Оставить отзыв" button to the app:
+- On the result screen, below the AI explanation and the budget card
+- Also a small link "Оставить отзыв" in the footer on every page
+- It opens this Google Form in a new tab: https://docs.google.com/forms/d/e/1FAIpQLSdzr26xr7odsrQP6G5C5adDh1kG9Q_KwYIl9IvEJJDyObTyJg/viewform?usp=header
+- Same style as the app: outlined button with a pale yellow border, like "Изменить предложения"
+Then check it opens the form, run npm test, update BUILD_LOG.md and commit.
+
+**Что изменено:**
+- `lib/feedback.ts` — новый файл, в нём одном хранится ссылка на Google Форму (поменять форму = поменять одну строку).
+- `components/Calculator.tsx` — на экране результата, под карточкой бюджета и объяснением ИИ, большая кнопка «Оставить отзыв» с бледно-жёлтой рамкой (как «Изменить предложения»). Открывает форму в новой вкладке, поэтому результат на сайте не пропадает.
+- `app/layout.tsx` — в подвале каждой страницы маленькая ссылка «Оставить отзыв» под строкой «Образовательный инструмент, не финансовый совет».
+- У обеих ссылок `rel="noopener noreferrer"` — стандартная защита: открытая страница не получает доступа к вкладке нашего сайта.
+
+**Как проверить:**
+- Откройте http://localhost:3000 — внизу страницы ссылка «Оставить отзыв».
+- Перейдите в калькулятор → «Пример» → «Сравнить» → прокрутите вниз: кнопка «Оставить отзыв» над «Изменить предложения».
+- Нажмите её — в новой вкладке откроется форма «Ваш отзыв о приложении», а результат останется на месте.
+- `npm test` — 83 passed.
