@@ -1,0 +1,14 @@
+# Секреты — никогда не отправлять в git
+.env.local
+.env*.local
+
+# Зависимости и сборка Next.js
+node_modules/
+.next/
+out/
+
+# Vercel
+.vercel
+
+# Системные файлы macOS
+.DS_Store
