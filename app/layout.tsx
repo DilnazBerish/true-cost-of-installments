@@ -1,0 +1,56 @@
+import type { Metadata, Viewport } from "next";
+import { Fredoka, Nunito } from "next/font/google";
+import "./globals.css";
+
+// Fredoka — заголовки, большие числа, кнопки (у шрифта нет кириллицы, см. globals.css)
+const fredoka = Fredoka({
+  variable: "--font-fredoka",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  // Без «запасного» Arial: иначе русские буквы рисовались бы Arial, а не Nunito
+  adjustFontFallback: false,
+});
+
+// Nunito — всё остальное, с кириллицей
+const nunito = Nunito({
+  variable: "--font-nunito",
+  subsets: ["latin", "cyrillic"],
+});
+
+export const metadata: Metadata = {
+  title: "Настоящая цена рассрочки",
+  description: "Сравните рассрочки и кредиты и увидьте реальную переплату.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#141416",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="ru" className={`${fredoka.variable} ${nunito.variable} h-full antialiased`}>
+      <body className="relative min-h-full overflow-x-hidden font-sans">
+        <GlowBackground />
+        <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col px-5">
+          <div className="flex-1">{children}</div>
+          <footer className="py-6 text-center text-xs text-hint">
+            Образовательный инструмент, не финансовый совет
+          </footer>
+        </div>
+      </body>
+    </html>
+  );
+}
+
+// Мягкие светящиеся круги и тонкие кольца на фоне — как на макете
+function GlowBackground() {
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+      <div className="absolute -top-32 -right-24 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
+      <div className="absolute top-1/2 -left-40 h-96 w-96 rounded-full bg-accent/[0.06] blur-3xl" />
+      <div className="absolute -top-20 -right-20 h-72 w-72 rounded-full border border-accent/10" />
+      <div className="absolute -top-4 -right-4 h-40 w-40 rounded-full border border-accent/[0.07]" />
+      <div className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full border border-accent/[0.07]" />
+    </div>
+  );
+}

@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/*
+  Цвета и шрифты проекта. Каждый цвет становится классом Tailwind:
+  например --color-accent → bg-accent, text-accent, border-accent.
+*/
+@theme inline {
+  --color-page: #141416; /* фон страницы */
+  --color-card: #232227; /* карточки */
+  --color-edge: rgb(247 227 150 / 0.18); /* тонкая бледно-жёлтая рамка карточек */
+  --color-field: #1a1a1d; /* фон полей ввода */
+  --color-line: #3a3940; /* рамка полей ввода */
+  --color-accent: #f7e396; /* акцент: кнопки, выделения, переплата */
+  --color-on-accent: #1a1914; /* текст на жёлтых кнопках */
+  --color-text: #f4f1e8; /* основной текст */
+  --color-head: #faf7ee; /* заголовки */
+  --color-label: #b5b1a4; /* подписи полей */
+  --color-hint: #9e9a8e; /* подсказки */
+  --color-danger: #f2a69b; /* мягкий красный — ошибки в полях и сигнал «рискованно» */
+  --color-careful: #f5be85; /* мягкий оранжевый — сигнал «осторожно» */
+
+  /* У Fredoka нет кириллицы: цифры и латиница — Fredoka, русские буквы — Nunito */
+  --font-display: var(--font-fredoka), var(--font-nunito), sans-serif;
+  --font-sans: var(--font-nunito), sans-serif;
+
+  --radius-card: 28px;
+  --radius-field: 14px;
+  --radius-button: 28px;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-text);
+}
+
+/* Убираем стандартную синюю подсветку при нажатии на телефонах */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
