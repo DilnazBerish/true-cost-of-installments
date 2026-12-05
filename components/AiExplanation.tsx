@@ -10,7 +10,10 @@ import type { Explanation } from "@/lib/explain";
 type State =
   | { status: "loading" }
   | { status: "ok"; explanation: Explanation }
-  | { status: "error"; reason: "not_configured" | "failed" };
+  | { status: "error"; reason: Reason };
+
+// Почему объяснения нет: ИИ не подключён / слишком много запросов / другая ошибка
+type Reason = "not_configured" | "rate_limited" | "failed";
 
 // Уже полученные объяснения — пока страница открыта, чтобы не спрашивать ИИ повторно
 // при переходе «назад → сравнить» с теми же данными. Закрыли страницу — всё пропало.
@@ -18,7 +21,7 @@ const cache = new Map<string, Explanation>();
 
 // Запросы, которые уже в пути. Если такой же запрос уже отправлен — ждём его ответа,
 // а не отправляем второй (иначе Gemini вызывается дважды и тратится квота ключа).
-type Result = { ok: true; explanation: Explanation } | { ok: false; reason: "not_configured" | "failed" };
+type Result = { ok: true; explanation: Explanation } | { ok: false; reason: Reason };
 const inflight = new Map<string, Promise<Result>>();
 
 function requestExplanation(body: string): Promise<Result> {
@@ -31,7 +34,9 @@ function requestExplanation(body: string): Promise<Result> {
           cache.set(body, data.explanation);
           return { ok: true, explanation: data.explanation };
         }
-        return { ok: false, reason: data.error === "not_configured" ? "not_configured" : "failed" };
+        if (data.error === "not_configured") return { ok: false, reason: "not_configured" };
+        if (res.status === 429) return { ok: false, reason: "rate_limited" };
+        return { ok: false, reason: "failed" };
       })
       .catch((): Result => ({ ok: false, reason: "failed" }))
       .finally(() => inflight.delete(body));
@@ -76,12 +81,10 @@ export default function AiExplanation({ offers }: { offers: CalculatedOffer[] })
         {state.status === "error" && (
           <div className="mt-3 text-sm leading-relaxed text-label">
             <p>
-              {state.reason === "not_configured"
-                ? "Объяснение от ИИ пока не подключено."
-                : "Объяснение от ИИ сейчас недоступно."}{" "}
+              {ERROR_TEXT[state.reason]}{" "}
               Цифры выше посчитаны без ИИ и верны.
             </p>
-            {state.reason === "failed" && (
+            {state.reason !== "not_configured" && (
               <button
                 type="button"
                 onClick={retry}
@@ -130,6 +133,12 @@ export default function AiExplanation({ offers }: { offers: CalculatedOffer[] })
     </section>
   );
 }
+
+const ERROR_TEXT: Record<Reason, string> = {
+  not_configured: "Объяснение от ИИ пока не подключено.",
+  rate_limited: "Слишком много запросов к ИИ — попробуйте через минуту.",
+  failed: "Объяснение от ИИ сейчас недоступно.",
+};
 
 function Skeleton() {
   return (

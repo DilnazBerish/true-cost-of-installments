@@ -4,10 +4,23 @@
 
 import { explainWithGemini, isGeminiConfigured } from "@/lib/gemini";
 import { parseExplainRequest } from "@/lib/explain";
+import { clientIp, createRateLimiter, isSameOrigin } from "@/lib/rateLimit";
 
 const MAX_BODY_BYTES = 10_000; // 3 предложения занимают меньше 1 КБ — больше нам не нужно
 
+// Лимиты: обычному человеку хватает с запасом, а скрипт быстро упрётся в потолок
+const limiter = createRateLimiter({
+  perMinute: 5, // с одного адреса — не больше 5 объяснений в минуту
+  perDay: 30, // и не больше 30 в сутки
+  globalPerDay: 300, // всего на весь сервер — не больше 300 в сутки
+});
+
 export async function POST(request: Request) {
+  // Запросы не с нашего сайта сразу отклоняем
+  if (!isSameOrigin(request)) {
+    return Response.json({ error: "forbidden" }, { status: 403 });
+  }
+
   if (!isGeminiConfigured()) {
     return Response.json({ error: "not_configured" }, { status: 503 });
   }
@@ -27,6 +40,15 @@ export async function POST(request: Request) {
   const parsed = parseExplainRequest(body);
   if (!parsed.ok) {
     return Response.json({ error: "bad_request", message: parsed.error }, { status: 400 });
+  }
+
+  // Считаем только правильные запросы — те, что действительно пошли бы в Gemini
+  const limit = limiter.check(clientIp(request));
+  if (!limit.ok) {
+    return Response.json(
+      { error: "rate_limited", scope: limit.scope, retryAfterSec: limit.retryAfterSec },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+    );
   }
 
   try {
