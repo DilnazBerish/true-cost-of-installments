@@ -328,3 +328,17 @@ Please fix both, check them at phone width (390px) and in mobile Safari, run npm
 - Калькулятор → нажмите B → стрелка «назад» → «Сравнить предложения»: открыто «Предложение A», а цифры в B на месте.
 - На iPhone после `git push` и обновления Vercel: на главной справа вверху мягкое жёлтое свечение и тонкие круги, слева посередине ещё одно свечение.
 - `npm test` — 83 passed.
+
+## 2026-12-05 — Samsung Internet: сайт не перекрашивается в тёмном режиме
+
+**Промпт:** Bug on Samsung Internet: when the phone is in dark mode, I can't see anything on the site (text and elements disappear). In light mode it works. I think Samsung's forced dark mode is changing our colours. Please tell browsers the site is already dark (color-scheme: dark in CSS and <meta name="color-scheme" content="dark">) so they don't recolour it. Then run npm test, update BUILD_LOG.md and commit.
+
+**Что изменено:**
+- `app/layout.tsx` — в настройках `viewport` добавлено `colorScheme: "dark"`. Next.js сам вставляет в каждую страницу `<meta name="color-scheme" content="dark">`: «сайт уже тёмный, не перекрашивайте».
+- `app/globals.css` — `:root { color-scheme: dark; }`: то же самое в CSS. Заодно полосы прокрутки и стандартные элементы браузера стали тёмными.
+- Проверено на localhost: тег есть в HTML страницы, CSS отвечает `dark`. На самом Samsung Internet не проверено (нет устройства) — нужно посмотреть на телефоне после публикации.
+
+**Как проверить:**
+- Откройте сайт → правый клик → «Просмотр кода страницы» → найдите `color-scheme` — там `content="dark"`.
+- После `git push` откройте ссылку Vercel в Samsung Internet при тёмном режиме телефона: текст и карточки видны, цвета такие же, как на компьютере.
+- `npm test` — 83 passed.

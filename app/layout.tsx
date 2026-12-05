@@ -25,6 +25,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#141416",
+  // Сообщаем браузерам, что сайт уже тёмный. Next.js сам добавит <meta name="color-scheme" content="dark">.
+  // Без этого Samsung Internet и другие в тёмном режиме телефона «перекрашивают» наши цвета.
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
